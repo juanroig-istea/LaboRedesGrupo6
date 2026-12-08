@@ -4,6 +4,8 @@ Scripts para asegurar el acceso a todos los equipos de la red: consola, enable, 
 
 Cada `.txt` de esta carpeta se pega completo en la CLI del equipo con el mismo nombre (`enable` → `configure terminal` → pegar). El script termina con `end` y `write memory`.
 
+Son solo los cambios del punto 6. La configuración completa de cada equipo, con este punto ya aplicado, está en la carpeta superior (`configs/`).
+
 ## Qué cubre cada subpunto
 
 | Subpunto | Cómo se resolvió |
