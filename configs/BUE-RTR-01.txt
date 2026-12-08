@@ -2,10 +2,21 @@
 version 15.1
 no service timestamps log datetime msec
 no service timestamps debug datetime msec
-no service password-encryption
+service password-encryption
 !
 hostname BUE-RTR-01
 !
+!
+!
+enable secret 5 $1$mERr$Mjzv34Vder7xFtRQG2aBv.
+!
+!
+!
+!
+!
+aaa new-model
+!
+aaa authentication login default group radius local 
 !
 !
 !
@@ -17,6 +28,8 @@ no ip cef
 no ipv6 cef
 !
 !
+!
+username contingencia secret 5 $1$mERr$kugMmexHeOi9qgbURt2GS/
 !
 !
 license udi pid CISCO2911/K9 sn FTX152416R5-
@@ -31,7 +44,10 @@ license udi pid CISCO2911/K9 sn FTX152416R5-
 !
 !
 !
+ip ssh version 2
+ip ssh time-out 60
 no ip domain-lookup
+ip domain-name vertice.lab
 !
 !
 spanning-tree mode pvst
@@ -42,7 +58,7 @@ spanning-tree mode pvst
 !
 !
 interface Loopback0
- description Router-ID y gestion
+ description Router-ID y gestion (MGMT)
  ip address 10.255.0.1 255.255.255.255
 !
 interface GigabitEthernet0/0
@@ -107,18 +123,40 @@ ip flow-export version 9
 ip access-list standard NAT-BUE
  permit 10.10.0.0 0.0.255.255
  permit 10.20.0.0 0.0.255.255
+access-list 99 permit 10.10.99.0 0.0.0.255
+access-list 99 deny any
 !
+banner motd #
+************************************************************
+*  VERTICE LOGISTICA S.A. - SISTEMA DE USO RESTRINGIDO     *
+*  Acceso permitido solo a personal autorizado.            *
+*  Toda actividad es registrada y monitoreada. El acceso   *
+*  no autorizado esta prohibido y sera denunciado.         *
+************************************************************
+#
 !
+radius server 10.10.60.20
+ address ipv4 10.10.60.20 auth-port 1812
+ key G6-RadiusMGMT
 !
 !
 !
 line con 0
+ exec-timeout 5 0
+ logging synchronous
+ login authentication default
 !
 line aux 0
+ exec-timeout 0 0
 !
 line vty 0 4
- login
+ access-class 99 in
+ exec-timeout 5 0
+ logging synchronous
+ login authentication default
+ transport input ssh
 !
 !
 !
 end
+
