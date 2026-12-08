@@ -2,12 +2,28 @@
 version 15.0
 no service timestamps log datetime msec
 no service timestamps debug datetime msec
-no service password-encryption
+service password-encryption
 !
 hostname BUE-ASW-02
 !
+enable secret 5 $1$mERr$Mjzv34Vder7xFtRQG2aBv.
 !
 !
+!
+!
+!
+aaa new-model
+!
+aaa authentication login default group radius local 
+!
+!
+!
+!
+ip ssh version 2
+ip ssh time-out 60
+ip domain-name vertice.lab
+!
+username contingencia secret 5 $1$mERr$kugMmexHeOi9qgbURt2GS/
 !
 vtp mode transparent
 !
@@ -176,17 +192,40 @@ interface Vlan99
 !
 ip default-gateway 10.10.99.1
 !
+banner motd #
+************************************************************
+*  VERTICE LOGISTICA S.A. - SISTEMA DE USO RESTRINGIDO     *
+*  Acceso permitido solo a personal autorizado.            *
+*  Toda actividad es registrada y monitoreada. El acceso   *
+*  no autorizado esta prohibido y sera denunciado.         *
+************************************************************
+#
+radius-server host 10.10.60.20 auth-port 1812 key G6-RadiusMGMT
 !
 !
 !
+access-list 99 permit 10.10.99.0 0.0.0.255
+access-list 99 deny any
 line con 0
+ logging synchronous
+ login authentication default
+ exec-timeout 5 0
 !
 line vty 0 4
- login
+ access-class 99 in
+ exec-timeout 5 0
+ logging synchronous
+ login authentication default
+ transport input ssh
 line vty 5 15
- login
+ access-class 99 in
+ exec-timeout 5 0
+ logging synchronous
+ login authentication default
+ transport input ssh
 !
 !
 !
 !
 end
+
