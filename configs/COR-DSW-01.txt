@@ -1,0 +1,228 @@
+!
+version 12.2(37)SE1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname COR-DSW-01
+!
+!
+no profinet
+!
+!
+ip dhcp excluded-address 10.20.10.1 10.20.10.20
+ip dhcp excluded-address 10.20.20.1 10.20.20.20
+ip dhcp excluded-address 10.20.40.1 10.20.40.20
+ip dhcp excluded-address 10.20.99.1 10.20.99.100
+ip dhcp excluded-address 10.20.99.151 10.20.99.254
+!
+ip dhcp pool VLAN10
+ network 10.20.10.0 255.255.255.0
+ default-router 10.20.10.1
+ dns-server 10.10.60.10
+ip dhcp pool VLAN20
+ network 10.20.20.0 255.255.255.0
+ default-router 10.20.20.1
+ dns-server 10.10.60.10
+ip dhcp pool VLAN40
+ network 10.20.40.0 255.255.255.0
+ default-router 10.20.40.1
+ dns-server 200.20.20.53
+ip dhcp pool VLAN99-AP
+ network 10.20.99.0 255.255.255.0
+ default-router 10.20.99.1
+!
+!
+ip routing
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+no ip domain-lookup
+!
+!
+vtp mode transparent
+!
+spanning-tree mode rapid-pvst
+spanning-tree vlan 1,10,20,40,99 priority 4096
+!
+!
+!
+!
+!
+!
+vlan 10
+ name EMPLEADOS
+!
+vlan 20
+ name WIFI-EMPLEADOS
+!
+vlan 40
+ name WIFI-INVITADOS
+!
+vlan 99
+ name MGMT
+!
+interface Loopback0
+ ip address 10.255.0.13 255.255.255.255
+!
+interface Port-channel1
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ spanning-tree guard root
+!
+interface Port-channel2
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ spanning-tree guard root
+!
+interface FastEthernet0/1
+ description Po1 hacia COR-ASW-01
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 1 mode active
+!
+interface FastEthernet0/2
+ description Po1 hacia COR-ASW-01
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 1 mode active
+!
+interface FastEthernet0/3
+ description Po2 hacia COR-ASW-02
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 2 mode active
+!
+interface FastEthernet0/4
+ description Po2 hacia COR-ASW-02
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 2 mode active
+!
+interface FastEthernet0/5
+!
+interface FastEthernet0/6
+!
+interface FastEthernet0/7
+!
+interface FastEthernet0/8
+!
+interface FastEthernet0/9
+!
+interface FastEthernet0/10
+!
+interface FastEthernet0/11
+!
+interface FastEthernet0/12
+!
+interface FastEthernet0/13
+!
+interface FastEthernet0/14
+!
+interface FastEthernet0/15
+!
+interface FastEthernet0/16
+!
+interface FastEthernet0/17
+!
+interface FastEthernet0/18
+!
+interface FastEthernet0/19
+!
+interface FastEthernet0/20
+!
+interface FastEthernet0/21
+!
+interface FastEthernet0/22
+!
+interface FastEthernet0/23
+!
+interface FastEthernet0/24
+!
+interface GigabitEthernet0/1
+ description Hacia COR-RTR-01
+ no switchport
+ ip address 10.20.100.1 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/2
+ description Hacia COR-RTR-02
+ no switchport
+ ip address 10.20.100.5 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan10
+ mac-address 00e0.f969.2e01
+ ip address 10.20.10.1 255.255.255.0
+!
+interface Vlan20
+ mac-address 00e0.f969.2e02
+ ip address 10.20.20.1 255.255.255.0
+!
+interface Vlan40
+ mac-address 00e0.f969.2e03
+ ip address 10.20.40.1 255.255.255.0
+ ip access-group INVITADOS in
+!
+interface Vlan99
+ mac-address 00e0.f969.2e04
+ ip address 10.20.99.1 255.255.255.0
+!
+router ospf 1
+ router-id 10.255.0.13
+ log-adjacency-changes
+ network 10.20.0.0 0.0.255.255 area 20
+ network 10.255.0.13 0.0.0.0 area 20
+!
+ip classless
+ip route 0.0.0.0 0.0.0.0 10.20.100.2 
+ip route 0.0.0.0 0.0.0.0 10.20.100.6 5
+!
+ip flow-export version 9
+!
+!
+ip access-list extended INVITADOS
+ permit udp any host 200.20.20.53 eq domain
+ deny ip any 10.0.0.0 0.255.255.255
+ deny ip any 172.16.0.0 0.15.255.255
+ deny ip any 192.168.0.0 0.0.255.255
+ permit ip any any
+!
+!
+!
+!
+!
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login
+!
+!
+!
+!
+end

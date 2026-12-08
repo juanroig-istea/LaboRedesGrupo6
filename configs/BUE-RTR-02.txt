@@ -1,0 +1,122 @@
+!
+version 15.1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname BUE-RTR-02
+!
+!
+!
+!
+!
+!
+!
+!
+no ip cef
+no ipv6 cef
+!
+!
+!
+!
+license udi pid CISCO2911/K9 sn FTX1524CG14-
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+no ip domain-lookup
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface Loopback0
+ description Router-ID y gestion
+ ip address 10.255.0.2 255.255.255.255
+!
+interface GigabitEthernet0/0
+ description Transito LAN HQ (VLAN 100) hacia BUE-DSW-02
+ ip address 10.10.100.3 255.255.255.248
+ ip nat inside
+ duplex auto
+ speed auto
+ standby version 2
+ standby 100 ip 10.10.100.1
+ standby 100 preempt
+!
+interface GigabitEthernet0/1
+ description MAN-A
+ ip address 172.16.1.2 255.255.255.248
+ ip nat inside
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/2
+ description MAN-B
+ ip address 172.16.2.2 255.255.255.248
+ ip nat inside
+ duplex auto
+ speed auto
+!
+interface Serial0/3/0
+ description ISP-AURORA (principal)
+ ip address 200.10.1.6 255.255.255.252
+ ip nat outside
+!
+interface Serial0/3/1
+ description ISP-CENIT (respaldo)
+ ip address 200.10.2.6 255.255.255.252
+ ip nat outside
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 1
+ router-id 10.255.0.2
+ log-adjacency-changes
+ network 10.255.0.2 0.0.0.0 area 0
+ network 172.16.1.0 0.0.0.7 area 0
+ network 172.16.2.0 0.0.0.7 area 0
+ network 10.10.100.0 0.0.0.7 area 10
+ default-information originate
+!
+ip nat pool PUB-BUE 200.10.10.9 200.10.10.9 netmask 255.255.255.248
+ip nat inside source list NAT-BUE pool PUB-BUE overload
+ip nat inside source static 10.10.50.10 200.10.10.10 
+ip classless
+ip route 0.0.0.0 0.0.0.0 200.10.1.5 
+ip route 0.0.0.0 0.0.0.0 200.10.2.5 250
+!
+ip flow-export version 9
+!
+!
+ip access-list standard NAT-BUE
+ permit 10.10.0.0 0.0.255.255
+ permit 10.20.0.0 0.0.255.255
+!
+!
+!
+!
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login
+!
+!
+!
+end

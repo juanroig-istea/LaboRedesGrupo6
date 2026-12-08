@@ -1,0 +1,247 @@
+!
+version 12.2(37)SE1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname BUE-DSW-02
+!
+!
+no profinet
+!
+!
+!
+!
+!
+ip routing
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+no ip domain-lookup
+!
+!
+vtp mode transparent
+!
+spanning-tree mode rapid-pvst
+spanning-tree vlan 20,60,99 priority 4096
+spanning-tree vlan 10,30,50,100 priority 8192
+!
+!
+!
+!
+!
+!
+vlan 10
+ name USUARIOS
+!
+vlan 20
+ name EMPLEADOS
+!
+vlan 30
+ name FINANZAS
+!
+vlan 50
+ name DMZ
+!
+vlan 60
+ name SERVIDORES
+!
+vlan 99
+ name MGMT
+!
+vlan 100
+ name TRANSITO
+!
+interface Loopback0
+ ip address 10.255.0.4 255.255.255.255
+!
+interface Port-channel1
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface Port-channel3
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ spanning-tree guard root
+!
+interface FastEthernet0/1
+ description Po3 hacia BUE-ASW-02
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 3 mode active
+!
+interface FastEthernet0/2
+ description Po3 hacia BUE-ASW-02
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 3 mode active
+!
+interface FastEthernet0/3
+ description Troncal cruzado hacia BUE-ASW-01
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ spanning-tree guard root
+!
+interface FastEthernet0/4
+!
+interface FastEthernet0/5
+!
+interface FastEthernet0/6
+!
+interface FastEthernet0/7
+!
+interface FastEthernet0/8
+!
+interface FastEthernet0/9
+!
+interface FastEthernet0/10
+!
+interface FastEthernet0/11
+!
+interface FastEthernet0/12
+!
+interface FastEthernet0/13
+!
+interface FastEthernet0/14
+!
+interface FastEthernet0/15
+!
+interface FastEthernet0/16
+!
+interface FastEthernet0/17
+!
+interface FastEthernet0/18
+!
+interface FastEthernet0/19
+!
+interface FastEthernet0/20
+!
+interface FastEthernet0/21
+!
+interface FastEthernet0/22
+!
+interface FastEthernet0/23
+!
+interface FastEthernet0/24
+ description Hacia BUE-RTR-02 (VLAN 100)
+ switchport access vlan 100
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet0/1
+ description Po1 hacia BUE-DSW-01
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 1 mode active
+!
+interface GigabitEthernet0/2
+ description Po1 hacia BUE-DSW-01
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 1 mode active
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan10
+ mac-address 0003.e4e0.6a01
+ ip address 10.10.10.3 255.255.255.0
+ ip helper-address 10.10.60.10
+ standby version 2
+ standby 10 ip 10.10.10.1
+ standby 10 preempt
+!
+interface Vlan20
+ mac-address 0003.e4e0.6a02
+ ip address 10.10.20.3 255.255.255.0
+ ip helper-address 10.10.60.10
+ standby version 2
+ standby 20 ip 10.10.20.1
+ standby 20 priority 110
+ standby 20 preempt
+!
+interface Vlan30
+ mac-address 0003.e4e0.6a03
+ ip address 10.10.30.3 255.255.255.0
+ ip helper-address 10.10.60.10
+ standby version 2
+ standby 30 ip 10.10.30.1
+ standby 30 preempt
+!
+interface Vlan50
+ mac-address 0003.e4e0.6a04
+ ip address 10.10.50.3 255.255.255.0
+ standby version 2
+ standby 50 ip 10.10.50.1
+ standby 50 preempt
+!
+interface Vlan60
+ mac-address 0003.e4e0.6a05
+ ip address 10.10.60.3 255.255.255.0
+ standby version 2
+ standby 60 ip 10.10.60.1
+ standby 60 priority 110
+ standby 60 preempt
+!
+interface Vlan99
+ mac-address 0003.e4e0.6a06
+ ip address 10.10.99.3 255.255.255.0
+ standby version 2
+ standby 99 ip 10.10.99.1
+ standby 99 priority 110
+ standby 99 preempt
+!
+interface Vlan100
+ mac-address 0003.e4e0.6a07
+ ip address 10.10.100.5 255.255.255.248
+!
+router ospf 1
+ router-id 10.255.0.4
+ log-adjacency-changes
+ passive-interface default
+ no passive-interface Vlan100
+ network 10.10.0.0 0.0.255.255 area 10
+ network 10.255.0.4 0.0.0.0 area 10
+!
+ip classless
+ip route 0.0.0.0 0.0.0.0 10.10.100.1 
+!
+ip flow-export version 9
+!
+!
+!
+!
+!
+!
+!
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login
+!
+!
+!
+!
+end
