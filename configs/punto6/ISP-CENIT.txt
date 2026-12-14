@@ -1,0 +1,37 @@
+! ============================================================
+! Punto 6 - Accesos | ISP-CENIT (equipo del proveedor / Internet simulada)
+! No es de la empresa: no usa el RADIUS ni la VLAN de MGMT.
+! Se protege consola y enable con credenciales locales y se
+! deshabilita el acceso remoto.
+! ============================================================
+!
+banner motd #
+************************************************************
+*  VERTICE LOGISTICA S.A. - SISTEMA DE USO RESTRINGIDO     *
+*  Acceso permitido solo a personal autorizado.            *
+*  Toda actividad es registrada y monitoreada. El acceso   *
+*  no autorizado esta prohibido y sera denunciado.         *
+************************************************************
+#
+!
+service password-encryption
+enable secret G6-Enable2026
+username contingencia secret G6-Local2026
+!
+line con 0
+ login local
+ exec-timeout 5 0
+ logging synchronous
+ exit
+!
+line aux 0
+ no exec
+ exit
+!
+line vty 0 4
+ transport input none
+ login local
+ exit
+!
+end
+write memory

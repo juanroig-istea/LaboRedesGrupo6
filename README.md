@@ -16,7 +16,8 @@ Laboratorio de redes del **Grupo 6 (ISTEA)**: diseño e implementación en **Cis
 | `TOPOLOGIA - Grupo 6 4.2.pkt` | **Versión más reciente.** Suma la seguridad de capa 2 (port-security, BPDU guard, root guard, DHCP snooping). |
 | `Grupo 6 – Nomenclatura y configuraciones 24-11.pdf` | Documento de nomenclatura y punto 1 (versión del 24/11). |
 | `Grupo 6 – Nomenclatura y configuraciones 29-11.pdf` | Documento completo con los puntos 1 a 3, pruebas y problemas (versión del 29/11). |
-| `configs/` | Running-config de cada equipo configurado, extraída del `.pkt` 4.2. |
+| `configs/` | Running-config de cada equipo configurado, exportada de `TOPOLOGIA.pkt` el 08/12/2026 (incluye los puntos 5 y 6). |
+| `configs/punto6/` | Scripts del punto 6 (accesos) para pegar en cada equipo, y su guía [`LEEME.md`](configs/punto6/LEEME.md). |
 
 ---
 
@@ -94,7 +95,8 @@ Los archivos de `configs/` son la `running-config` de cada equipo. Para reproduc
 4. Aplicá las configuraciones en este orden: ISP e INET-RTR, después los routers de borde, después los switches de distribución y al final los de acceso.
 5. **EtherChannel:** dejá apagados los puertos miembro mientras configurás las dos puntas y encendelos al final, en ambos lados a la vez. Si no, LACP los suspende y el Port-channel queda en (SD).
 6. Las líneas `port-security mac-address sticky <MAC>` llevan las MAC de las PCs del `.pkt` original. Si las PCs son nuevas, borrá esas líneas: el switch aprende las MAC nuevas solo. Si no las borrás, el puerto descarta el tráfico (`violation restrict`).
-7. Cargá las configuraciones de servidores y PCs que se detallan arriba.
+7. La running-config no incluye las claves RSA del SSH (punto 6). En cada equipo de la empresa ejecutá `crypto key generate rsa general-keys modulus 1024` después de pegar el archivo; hasta entonces el SSH no responde. Para entrar por consola mientras el RADIUS no está cargado usá el usuario local `contingencia`.
+8. Cargá las configuraciones de servidores y PCs que se detallan arriba, incluidos los clientes y usuarios del AAA de BUE-SRV-RAD01 (ver `configs/punto6/LEEME.md`).
 
 ### Problemas comunes al ejecutar
 
@@ -296,6 +298,21 @@ También se agregó `switchport mode access` en BUE-ASW-02 Fa0/5–6 (antes falt
 
 ---
 
+### Punto 6 – Accesos (scripts en `configs/punto6/`)
+
+Scripts listos para pegar en la CLI; el paso a paso, la configuración de BUE-SRV-RAD01 y las pruebas están en [`configs/punto6/LEEME.md`](configs/punto6/LEEME.md).
+
+| Subpunto | Medida |
+|---|---|
+| 6.1 | Consola con usuario y contraseña (AAA), `enable secret`, `service password-encryption`, AUX deshabilitado en routers |
+| 6.2 | Switches administrados por la VLAN 99 de cada sitio (10.10.99.0/24 y 10.20.99.0/24); VLAN 1 apagada |
+| 6.3 | Routers administrados por su Loopback0 (10.255.0.1, .2, .11, .12) |
+| 6.4 | SSH v2 con `aaa authentication login default group radius local`: BUE-SRV-RAD01 primero, usuario local `contingencia` si no responde |
+| 6.5 | ACL 99 con `access-class` en las VTY: cada equipo solo acepta la VLAN 99 de su sitio; Telnet deshabilitado |
+| 6.6 | `banner motd` de acceso restringido en todos los equipos |
+
+Los equipos de Internet (INET-RTR e ISP) solo reciben banner, enable secret, consola con usuario local y VTY deshabilitadas.
+
 ## Pruebas
 
 | Prueba | Comando / acción | Resultado |
@@ -341,7 +358,7 @@ También se agregó `switchport mode access` en BUE-ASW-02 Fa0/5–6 (antes falt
 | Wi-Fi (punto 5) | COR-WLC-01 sin WLANs ni interfaces dinámicas; notebooks sin conectar |
 | Red Legacy / EIGRP | COR-RTR-LEG sin configurar; falta EIGRP y la redistribución en COR-RTR-02 (ASBR); su s0/3/1 está apagado |
 | Túnel IPsec (punto 7) | ROS-RTR-01 sin configurar; INET-RTR s0/3/1 apagado |
-| RADIUS / 802.1X | BUE-SRV-RAD01 sin uso todavía |
+| Punto 6 | Aplicado en `TOPOLOGIA.pkt` y probado (ver `configs/punto6/LEEME.md`); `configs/` ya tiene las running-config nuevas |
 | DHCP snooping | Solo está en BUE-ASW-01; falta en BUE-ASW-02 y en la Sucursal |
 
 ### Inconsistencias detectadas en el `.pkt` 4.2

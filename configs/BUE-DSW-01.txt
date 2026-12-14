@@ -2,12 +2,22 @@
 version 12.2(37)SE1
 no service timestamps log datetime msec
 no service timestamps debug datetime msec
-no service password-encryption
+service password-encryption
 !
 hostname BUE-DSW-01
 !
 !
 no profinet
+enable secret 5 $1$mERr$Mjzv34Vder7xFtRQG2aBv.
+!
+!
+!
+!
+!
+aaa new-model
+!
+aaa authentication login default group radius local 
+!
 !
 !
 !
@@ -18,6 +28,7 @@ ip routing
 !
 !
 !
+username contingencia secret 5 $1$mERr$kugMmexHeOi9qgbURt2GS/
 !
 !
 !
@@ -27,7 +38,11 @@ ip routing
 !
 !
 !
+!
+ip ssh version 2
+ip ssh time-out 60
 no ip domain-lookup
+ip domain-name vertice.lab
 !
 !
 vtp mode transparent
@@ -228,20 +243,39 @@ ip route 0.0.0.0 0.0.0.0 10.10.100.1
 ip flow-export version 9
 !
 !
+access-list 99 permit 10.10.99.0 0.0.0.255
+access-list 99 deny any
 !
+banner motd #
+************************************************************
+*  VERTICE LOGISTICA S.A. - SISTEMA DE USO RESTRINGIDO     *
+*  Acceso permitido solo a personal autorizado.            *
+*  Toda actividad es registrada y monitoreada. El acceso   *
+*  no autorizado esta prohibido y sera denunciado.         *
+************************************************************
+#
 !
+radius-server host 10.10.60.20 auth-port 1812 key G6-RadiusMGMT
 !
 !
 !
 !
 line con 0
+ exec-timeout 5 0
+ logging synchronous
+ login authentication default
 !
 line aux 0
 !
 line vty 0 4
- login
+ access-class 99 in
+ exec-timeout 5 0
+ logging synchronous
+ login authentication default
+ transport input ssh
 !
 !
 !
 !
 end
+

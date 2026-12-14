@@ -1,0 +1,58 @@
+! ============================================================
+! Punto 6 - Accesos | BUE-DSW-02
+! Gestion: Vlan99 10.10.99.3 / Loopback0 10.255.0.4
+! Acceso permitido solo desde 10.10.99.0/24 (VLAN 99 MGMT/Ingenieria de Casa Central)
+! Pegar en: enable -> configure terminal
+! ============================================================
+!
+! --- 6.6 Banner de advertencia ---
+banner motd #
+************************************************************
+*  VERTICE LOGISTICA S.A. - SISTEMA DE USO RESTRINGIDO     *
+*  Acceso permitido solo a personal autorizado.            *
+*  Toda actividad es registrada y monitoreada. El acceso   *
+*  no autorizado esta prohibido y sera denunciado.         *
+************************************************************
+#
+!
+! --- 6.1 Enable y contrasenas cifradas ---
+service password-encryption
+enable secret G6-Enable2026
+!
+! --- 6.4 Usuario local de contingencia (se usa si el RADIUS no responde) ---
+username contingencia secret G6-Local2026
+!
+! --- 6.1 / 6.4 AAA: RADIUS primero, base local como respaldo ---
+aaa new-model
+radius-server host 10.10.60.20 auth-port 1812 key G6-RadiusMGMT
+aaa authentication login default group radius local
+!
+! --- 6.4 SSH v2 ---
+ip domain-name vertice.lab
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 3
+!
+! --- 6.5 ACL: solo la red MGMT/Ingenieria del sitio administra el equipo ---
+access-list 99 permit 10.10.99.0 0.0.0.255
+access-list 99 deny any
+!
+! --- 6.1 Consola ---
+line con 0
+ login authentication default
+ exec-timeout 5 0
+ logging synchronous
+ exit
+!
+! --- 6.4 / 6.5 Acceso remoto: solo SSH, solo desde MGMT ---
+line vty 0 4
+ login authentication default
+ transport input ssh
+ access-class 99 in
+ exec-timeout 5 0
+ logging synchronous
+ exit
+!
+end
+write memory
